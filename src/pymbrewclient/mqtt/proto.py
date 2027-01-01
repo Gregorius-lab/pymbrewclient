@@ -184,6 +184,15 @@ def _first_varint(raw: dict[int, list[object]], field_num: int) -> int | None:
     return None
 
 
+def _optional_bool(raw: dict[int, list[object]], field_num: int) -> bool | None:
+    """Decode an unambiguous reported flag; preserve absence and invalid values."""
+    values = raw.get(field_num)
+    if values and all(isinstance(v, int) and v in (0, 1) for v in values):
+        if all(v == values[0] for v in values):
+            return bool(values[0])
+    return None
+
+
 def _first_float32(raw: dict[int, list[object]], field_num: int) -> float | None:
     """Return the first 32-bit float value for *field_num*, or ``None``."""
     values = raw.get(field_num)
@@ -367,7 +376,9 @@ def decode_device_log(msg: MqttMessage) -> DeviceLogMessage:
 
     base.temp_control_power = base.measurements.get(SensorType.TEMP_CONTROL_POWER)
     base.process_phase = _first_varint(telemetry, 21)
-    base.machine_type = _first_varint(telemetry, 22)
+    base.trubcontainer_present = _optional_bool(telemetry, 22)
+    base.pressure_relief_present = _optional_bool(telemetry, 23)
+    base.pressurizer_present = _optional_bool(telemetry, 27)
     base.current_temperature = _first_float32(telemetry, 19)
     base.target_temperature = _first_float32(telemetry, 18)
     base.next_user_action = _first_varint(telemetry, 28)

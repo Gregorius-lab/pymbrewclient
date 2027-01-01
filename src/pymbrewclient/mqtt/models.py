@@ -135,8 +135,9 @@ class DeviceLogMessage:
 
     machine_type: int | None = None
     """
-    Machine-type integer (telemetry field 22, observed).
-    Maps to ``MachineType`` values (0 = BASE, 1 = KEG).
+    Deprecated compatibility field. The device type cannot be decoded from
+    Log.22, which reports trub-container presence. The decoder leaves this
+    field unset; use independently obtained device metadata instead.
     """
 
     current_temperature: float | None = None
@@ -219,6 +220,15 @@ class DeviceLogMessage:
     None means no special interpretation. Values: not_scheduled,
     action_required, estimate_uncertain, deadline_not_provided.
     """
+
+    trubcontainer_present: bool | None = None
+    """Reported Log.22 flag, not independently verified physical presence."""
+
+    pressure_relief_present: bool | None = None
+    """Reported Log.23 flag; not evidence of pressure safety."""
+
+    pressurizer_present: bool | None = None
+    """Reported Log.27 flag, not independently verified physical presence."""
 
     def sensor(self, sensor_type: SensorType) -> float | None:
         """Return the measurement for *sensor_type*, or ``None`` if absent.
