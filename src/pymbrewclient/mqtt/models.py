@@ -158,7 +158,8 @@ class DeviceLogMessage:
     next_action_at: datetime | None = None
     """
     Timezone-aware UTC datetime calculated from :attr:`device_timestamp` plus
-    :attr:`seconds_until_next_action`.
+    :attr:`seconds_until_next_action`, unless the observed serving context
+    indicates no scheduled deadline.
     """
 
     decode_error: str | None = None
@@ -204,6 +205,20 @@ class DeviceLogMessage:
 
     previous_user_action: int | None = None
     """Previous user action (telemetry field 30)."""
+
+    next_action_deadline_suppressed: bool = False
+    """True when an observed countdown context provides no usable absolute deadline.
+
+    Distinguishes intentional absence of a deadline from unavailable data.
+    The raw countdown remains unchanged.
+    """
+
+    next_action_deadline_status: str | None = None
+    """Derived deadline interpretation; raw fields remain independent.
+
+    None means no special interpretation. Values: not_scheduled,
+    action_required, estimate_uncertain, deadline_not_provided.
+    """
 
     def sensor(self, sensor_type: SensorType) -> float | None:
         """Return the measurement for *sensor_type*, or ``None`` if absent.
